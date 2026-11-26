@@ -1,0 +1,2 @@
+# cenario.txt - eventos roteirizados para a demonstracao
+# TODO: definir formato (ex.: tempo_ms TIPO_EVENTO VIA)
