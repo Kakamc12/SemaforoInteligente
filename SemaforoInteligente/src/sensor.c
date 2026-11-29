@@ -52,6 +52,20 @@ void sim_publicar_evento(TipoEventoSim tipo, int prio, int via,
     }
 }
 
+/* valor = tipo; a fila atende primeiro o mais urgente */
+static void publicar_emergencia(int via, int carro_id, TipoCarro tipo)
+{
+    sim_publicar_evento(EV_EMERGENCIA, PRIO_ALTA + carro_urgencia(tipo) - 1, via, carro_id,
+                        (int)tipo);
+}
+
+void sensor_anunciar_emergencia(int via, int carro_id, TipoCarro tipo)
+{
+    logger_registrar("SENSOR", "SIRENE: %s se aproximando (carro #%d, via %d)",
+                     carro_tipo_str(tipo), carro_id, via);
+    publicar_emergencia(via, carro_id, tipo);
+}
+
 int sensor_detectar(int via, int carro_id, TipoCarro tipo)
 {
     if (via < 0 || via >= carros_num_vias()) return SENSOR_ERR;
@@ -70,9 +84,10 @@ int sensor_detectar(int via, int carro_id, TipoCarro tipo)
         sim_publicar_evento(EV_FALHA_SENSOR, PRIO_ALTA, via, carro_id, 0);
         return SENSOR_FALHA;
     }
-    if (tipo == CARRO_EMERGENCIA) {
-        logger_registrar("SENSOR", "veiculo de EMERGENCIA detectado (carro #%d, via %d)", carro_id, via);
-        sim_publicar_evento(EV_EMERGENCIA, PRIO_ALTA, via, carro_id, 1);
+    if (tipo != CARRO_NORMAL) {
+        logger_registrar("SENSOR", "EMERGENCIA detectada: %s (carro #%d, via %d)",
+                         carro_tipo_str(tipo), carro_id, via);
+        publicar_emergencia(via, carro_id, tipo);
     } else {
         sim_publicar_evento(EV_CARRO_CHEGOU, PRIO_NORMAL, via, carro_id, 1);
     }

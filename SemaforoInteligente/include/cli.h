@@ -1,7 +1,10 @@
-/* cli.h - TODO: descrever interface do modulo */
+/* cli.h - menu e comandos do usuario */
 #ifndef CLI_H
 #define CLI_H
 
-/* TODO */
+void cli_ajuda(void);
+int  cli_executar(char *linha); /* altera 'linha'; devolve 1 para sair */
+void cli_executar_laco(void);   /* le stdin ate "sair", EOF ou Ctrl+C */
+void cli_interromper(void);     /* seguro dentro de tratador de sinal */
 
 #endif /* CLI_H */

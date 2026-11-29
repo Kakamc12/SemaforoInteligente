@@ -1,5 +1,4 @@
-# Chaves de configuracao usadas pelo modulo de simulacao (Membro 2).
-# Copiar para o config.txt do projeto (formato chave=valor, ver config.c).
+# Configuracao do Semaforo Inteligente (formato chave=valor).
 # Valores fora da faixa sao rejeitados com WARN no log e o padrao e usado.
 
 # gerador_carros
@@ -18,4 +17,15 @@ tempo_travessia_ms=800          # 0..60000
 headway_ms=400                  # 0..10000    intervalo minimo entre carros/via
 
 # geral
-semente=42                      # 0..1000000  semente pseudo-aleatoria
+semente=0                       # 0 = nova a cada execucao; 1..1000000 repete
+
+# controlador
+tempo_verde_min_ms=3000         # 100..60000
+tempo_verde_max_ms=8000         # 100..120000 troca mesmo com fila na via aberta
+tempo_amarelo_ms=1000           # 100..10000
+tempo_vermelho_total_ms=500     # 0..10000    limpeza do cruzamento
+tempo_pedestre_ms=3000          # 100..60000
+tempo_emergencia_ms=3000        # 100..60000  verde garantido a emergencia
+
+# acontecimentos aleatorios (pedestre, falha de sensor, fluxo)
+modo_aleatorio=1                # 0 desliga, 1 liga

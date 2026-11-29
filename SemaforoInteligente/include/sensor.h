@@ -31,6 +31,8 @@ int  sensor_iniciar(const SensorCfg *cfg);   /* cria a thread; 0 ok */
 void sensor_parar(void);                     /* sinaliza e faz join */
 
 int  sensor_detectar(int via, int carro_id, TipoCarro tipo);
+/* Sensor de sirene: avisa o controlador assim que a emergência se aproxima */
+void sensor_anunciar_emergencia(int via, int carro_id, TipoCarro tipo);
 int  sensor_forcar_leitura(void);            /* comando da CLI */
 int  sensor_definir_falha(int via, int ativa);  /* injeção de falha */
 

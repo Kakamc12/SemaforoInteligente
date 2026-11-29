@@ -1,0 +1,13 @@
+# saidas de compilacao
+cmake-build-*/
+bin/
+*.exe
+*.obj
+*.o
+semaforo
+
+# configuracoes locais da IDE
+.idea/
+
+# log acumulado das execucoes (o de entrega e logs/log_execucao_teste.txt)
+logs/log.txt

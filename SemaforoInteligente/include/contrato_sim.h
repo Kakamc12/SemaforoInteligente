@@ -25,13 +25,15 @@ typedef enum {
     EV_EMERGENCIA,         /* veículo de emergência detectado na via       */
     EV_FALHA_SENSOR,       /* sensor da via falhou (simulado)              */
     EV_SENSOR_RESTAURADO,  /* sensor voltou a funcionar                    */
-    EV_FIM_CENARIO         /* script de cenário terminou                   */
+    EV_FIM_CENARIO,        /* script de cenário terminou                   */
+    EV_PEDESTRE            /* botão de pedestre (comando da CLI)           */
 } TipoEventoSim;
 
-/* Prioridades simples (maior = atendido antes pelo controlador) */
-#define PRIO_BAIXA   0
-#define PRIO_NORMAL  1
-#define PRIO_ALTA    2
+/* Prioridades (maior = atendido antes): emergência > pedestre > veículo */
+#define PRIO_BAIXA    0
+#define PRIO_NORMAL   1
+#define PRIO_PEDESTRE 2
+#define PRIO_ALTA     3
 
 typedef struct {
     TipoEventoSim   tipo;
@@ -62,9 +64,18 @@ int  config_obter_int(const char *chave, int padrao);
 /* ------------------------------------------------------------------ */
 /* Utilitários de tempo (relógio monotônico, imune a ajuste de hora)   */
 /* ------------------------------------------------------------------ */
+/* O winpthreads (MinGW) mede o prazo de pthread_cond_timedwait pelo relogio
+ * de tempo real: com CLOCK_MONOTONIC o prazo parece sempre vencido e as
+ * threads entram em espera ocupada. No Windows usamos CLOCK_REALTIME. */
+#ifdef _WIN32
+#define SIM_CLOCK CLOCK_REALTIME
+#else
+#define SIM_CLOCK CLOCK_MONOTONIC
+#endif
+
 static inline void sim_agora(struct timespec *t)
 {
-    clock_gettime(CLOCK_MONOTONIC, t);
+    clock_gettime(SIM_CLOCK, t);
 }
 
 static inline struct timespec sim_somar_ms(struct timespec t, long ms)
@@ -87,7 +98,9 @@ static inline int sim_cond_init_mono(pthread_cond_t *c)
 {
     pthread_condattr_t a;
     pthread_condattr_init(&a);
+#ifndef _WIN32
     pthread_condattr_setclock(&a, CLOCK_MONOTONIC);
+#endif
     int r = pthread_cond_init(c, &a);
     pthread_condattr_destroy(&a);
     return r;

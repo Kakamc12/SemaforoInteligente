@@ -1,0 +1,245 @@
+[2026-11-29 15:00:01.876] [INFO   ] === semaforo inteligente iniciado ===
+[2026-11-29 15:00:01.877] [INFO   ] config 'config/config.txt' carregada (0 linhas invalidas)
+[2026-11-29 15:00:01.878] [INFO   ] controlador iniciado
+[2026-11-29 15:00:01.878] [SINAL  ] via 0: VERDE
+[2026-11-29 15:00:01.878] [INFO   ] sensor iniciado (periodo=500 ms, falha=0%)
+[2026-11-29 15:00:01.879] [INFO   ] gerador iniciado (periodo=700 ms, emergencia=5%)
+[2026-11-29 15:00:01.879] [INFO   ] modo aleatorio ativado (semente=975202)
+[2026-11-29 15:00:01.879] [COMANDO] desenho off
+[2026-11-29 15:00:01.879] [COMANDO] status
+[2026-11-29 15:00:01.880] [COMANDO] carro 0
+[2026-11-29 15:00:01.880] [CARRO  ] carro #1 criado (via 0, normal)
+[2026-11-29 15:00:01.880] [COMANDO] rajada 1 5
+[2026-11-29 15:00:01.880] [CARRO  ] carro #2 criado (via 1, normal)
+[2026-11-29 15:00:01.881] [CARRO  ] carro #3 criado (via 1, normal)
+[2026-11-29 15:00:01.881] [CARRO  ] carro #4 criado (via 1, normal)
+[2026-11-29 15:00:01.881] [CARRO  ] carro #5 criado (via 1, normal)
+[2026-11-29 15:00:01.881] [CARRO  ] carro #6 criado (via 1, normal)
+[2026-11-29 15:00:01.881] [COMANDO] esperar 4000
+[2026-11-29 15:00:02.594] [CARRO  ] carro #7 criado (via 0, normal)
+[2026-11-29 15:00:03.287] [CARRO  ] carro #8 criado (via 1, normal)
+[2026-11-29 15:00:03.425] [CARRO  ] carro #5 chegou a via 1 (normal)
+[2026-11-29 15:00:03.518] [CARRO  ] carro #6 chegou a via 1 (normal)
+[2026-11-29 15:00:03.765] [CARRO  ] carro #3 chegou a via 1 (normal)
+[2026-11-29 15:00:03.981] [CARRO  ] carro #4 chegou a via 1 (normal)
+[2026-11-29 15:00:03.981] [CARRO  ] carro #9 criado (via 1, normal)
+[2026-11-29 15:00:03.996] [CARRO  ] carro #1 chegou a via 0 (normal)
+[2026-11-29 15:00:03.996] [CARRO  ] carro #1 atravessando via 0
+[2026-11-29 15:00:04.072] [CARRO  ] carro #2 chegou a via 1 (normal)
+[2026-11-29 15:00:04.485] [CARRO  ] carro #7 chegou a via 0 (normal)
+[2026-11-29 15:00:04.485] [CARRO  ] carro #7 atravessando via 0
+[2026-11-29 15:00:04.687] [CARRO  ] carro #10 criado (via 0, normal)
+[2026-11-29 15:00:04.811] [CARRO  ] carro #1 saiu da via 0
+[2026-11-29 15:00:04.888] [SINAL  ] via 0: AMARELO
+[2026-11-29 15:00:05.136] [CARRO  ] carro #8 chegou a via 1 (normal)
+[2026-11-29 15:00:05.291] [CARRO  ] carro #7 saiu da via 0
+[2026-11-29 15:00:05.385] [CARRO  ] carro #11 criado (via 0, normal)
+[2026-11-29 15:00:05.890] [SINAL  ] via 0: VERMELHO
+[2026-11-29 15:00:05.890] [COMANDO] pedestre
+[2026-11-29 15:00:05.890] [INFO   ] controlador: pedido de pedestre registrado
+[2026-11-29 15:00:05.890] [COMANDO] esperar 8000
+[2026-11-29 15:00:06.045] [CARRO  ] carro #9 chegou a via 1 (normal)
+[2026-11-29 15:00:06.092] [CARRO  ] carro #12 criado (via 1, normal)
+[2026-11-29 15:00:06.399] [SINAL  ] pedestre: SIGA
+[2026-11-29 15:00:06.584] [CARRO  ] carro #10 chegou a via 0 (normal)
+[2026-11-29 15:00:06.785] [CARRO  ] carro #13 criado (via 1, normal)
+[2026-11-29 15:00:07.485] [CARRO  ] carro #11 chegou a via 0 (normal)
+[2026-11-29 15:00:07.486] [CARRO  ] carro #14 criado (via 1, normal)
+[2026-11-29 15:00:08.118] [INFO   ] intervalo do gerador alterado para 699 ms
+[2026-11-29 15:00:08.164] [CARRO  ] carro #12 chegou a via 1 (normal)
+[2026-11-29 15:00:08.194] [WARN   ] gerador: limite de 12 carros atingido; aguardando vaga
+[2026-11-29 15:00:08.837] [CARRO  ] carro #13 chegou a via 1 (normal)
+[2026-11-29 15:00:09.131] [CARRO  ] carro #14 chegou a via 1 (normal)
+[2026-11-29 15:00:09.408] [SINAL  ] pedestre: PARE
+[2026-11-29 15:00:09.920] [SINAL  ] via 1: VERDE
+[2026-11-29 15:00:09.921] [CARRO  ] carro #5 atravessando via 1
+[2026-11-29 15:00:10.325] [CARRO  ] carro #6 atravessando via 1
+[2026-11-29 15:00:10.740] [CARRO  ] carro #5 saiu da via 1
+[2026-11-29 15:00:10.741] [CARRO  ] carro #3 atravessando via 1
+[2026-11-29 15:00:10.741] [CARRO  ] carro #15 criado (via 1, normal)
+[2026-11-29 15:00:11.141] [CARRO  ] carro #6 saiu da via 1
+[2026-11-29 15:00:11.141] [CARRO  ] carro #4 atravessando via 1
+[2026-11-29 15:00:11.451] [CARRO  ] carro #16 criado (via 0, normal)
+[2026-11-29 15:00:11.543] [CARRO  ] carro #2 atravessando via 1
+[2026-11-29 15:00:11.543] [CARRO  ] carro #3 saiu da via 1
+[2026-11-29 15:00:11.957] [CARRO  ] carro #4 saiu da via 1
+[2026-11-29 15:00:11.957] [CARRO  ] carro #8 atravessando via 1
+[2026-11-29 15:00:12.159] [CARRO  ] carro #17 criado (via 0, normal)
+[2026-11-29 15:00:12.344] [CARRO  ] carro #2 saiu da via 1
+[2026-11-29 15:00:12.360] [CARRO  ] carro #9 atravessando via 1
+[2026-11-29 15:00:12.575] [CARRO  ] carro #15 chegou a via 1 (normal)
+[2026-11-29 15:00:12.762] [CARRO  ] carro #12 atravessando via 1
+[2026-11-29 15:00:12.762] [CARRO  ] carro #8 saiu da via 1
+[2026-11-29 15:00:12.840] [CARRO  ] carro #18 criado (via 0, normal)
+[2026-11-29 15:00:12.995] [ALEAT  ] pedestre apertou o botao
+[2026-11-29 15:00:12.995] [INFO   ] controlador: pedido de pedestre registrado
+[2026-11-29 15:00:12.995] [SINAL  ] via 1: AMARELO
+[2026-11-29 15:00:13.167] [CARRO  ] carro #9 saiu da via 1
+[2026-11-29 15:00:13.291] [CARRO  ] carro #16 chegou a via 0 (normal)
+[2026-11-29 15:00:13.539] [CARRO  ] carro #19 criado (via 1, normal)
+[2026-11-29 15:00:13.584] [CARRO  ] carro #12 saiu da via 1
+[2026-11-29 15:00:13.739] [CARRO  ] carro #17 chegou a via 0 (normal)
+[2026-11-29 15:00:13.894] [COMANDO] policia 0
+[2026-11-29 15:00:13.895] [CARRO  ] carro #20 criado (via 0, policia)
+[2026-11-29 15:00:13.895] [COMANDO] bombeiro 1
+[2026-11-29 15:00:13.895] [SENSOR ] SIRENE: policia se aproximando (carro #20, via 0)
+[2026-11-29 15:00:13.895] [INFO   ] controlador: EMERGENCIA (policia) na via 0
+[2026-11-29 15:00:13.895] [CARRO  ] carro #21 criado (via 1, bombeiro)
+[2026-11-29 15:00:13.895] [SENSOR ] SIRENE: bombeiro se aproximando (carro #21, via 1)
+[2026-11-29 15:00:13.895] [COMANDO] esperar 9000
+[2026-11-29 15:00:13.895] [INFO   ] controlador: EMERGENCIA (bombeiro) na via 1
+[2026-11-29 15:00:14.003] [SINAL  ] via 1: VERMELHO
+[2026-11-29 15:00:14.251] [CARRO  ] carro #22 criado (via 1, normal)
+[2026-11-29 15:00:14.421] [CARRO  ] carro #18 chegou a via 0 (normal)
+[2026-11-29 15:00:14.512] [SINAL  ] via 1: VERDE
+[2026-11-29 15:00:14.512] [CARRO  ] carro #13 atravessando via 1
+[2026-11-29 15:00:14.915] [CARRO  ] carro #14 atravessando via 1
+[2026-11-29 15:00:14.947] [WARN   ] gerador: limite de 12 carros atingido; aguardando vaga
+[2026-11-29 15:00:15.332] [CARRO  ] carro #15 atravessando via 1
+[2026-11-29 15:00:15.332] [CARRO  ] carro #13 saiu da via 1
+[2026-11-29 15:00:15.333] [CARRO  ] carro #23 criado (via 0, normal)
+[2026-11-29 15:00:15.639] [WARN   ] gerador: limite de 12 carros atingido; aguardando vaga
+[2026-11-29 15:00:15.639] [CARRO  ] carro #19 chegou a via 1 (normal)
+[2026-11-29 15:00:15.700] [CARRO  ] carro #20 chegou a via 0 (policia)
+[2026-11-29 15:00:15.700] [SENSOR ] EMERGENCIA detectada: policia (carro #20, via 0)
+[2026-11-29 15:00:15.731] [CARRO  ] carro #14 saiu da via 1
+[2026-11-29 15:00:15.732] [CARRO  ] carro #24 criado (via 0, normal)
+[2026-11-29 15:00:15.747] [CARRO  ] carro #19 atravessando via 1
+[2026-11-29 15:00:16.113] [CARRO  ] carro #21 chegou a via 1 (bombeiro)
+[2026-11-29 15:00:16.113] [SENSOR ] EMERGENCIA detectada: bombeiro (carro #21, via 1)
+[2026-11-29 15:00:16.145] [CARRO  ] carro #15 saiu da via 1
+[2026-11-29 15:00:16.160] [CARRO  ] carro #21 atravessando via 1
+[2026-11-29 15:00:16.344] [CARRO  ] carro #22 chegou a via 1 (normal)
+[2026-11-29 15:00:16.345] [CARRO  ] carro #25 criado (via 1, normal)
+[2026-11-29 15:00:16.560] [CARRO  ] carro #19 saiu da via 1
+[2026-11-29 15:00:16.561] [CARRO  ] carro #22 atravessando via 1
+[2026-11-29 15:00:16.973] [SINAL  ] via 1: AMARELO
+[2026-11-29 15:00:16.973] [CARRO  ] carro #21 saiu da via 1
+[2026-11-29 15:00:17.049] [CARRO  ] carro #26 criado (via 1, normal)
+[2026-11-29 15:00:17.311] [CARRO  ] carro #23 chegou a via 0 (normal)
+[2026-11-29 15:00:17.372] [CARRO  ] carro #22 saiu da via 1
+[2026-11-29 15:00:17.728] [CARRO  ] carro #24 chegou a via 0 (normal)
+[2026-11-29 15:00:17.744] [CARRO  ] carro #27 criado (via 1, normal)
+[2026-11-29 15:00:17.989] [SINAL  ] via 1: VERMELHO
+[2026-11-29 15:00:17.989] [CARRO  ] carro #25 chegou a via 1 (normal)
+[2026-11-29 15:00:18.434] [CARRO  ] carro #28 criado (via 1, normal)
+[2026-11-29 15:00:18.495] [SINAL  ] via 0: VERDE
+[2026-11-29 15:00:18.495] [CARRO  ] carro #20 atravessando via 0
+[2026-11-29 15:00:18.910] [CARRO  ] carro #10 atravessando via 0
+[2026-11-29 15:00:19.141] [WARN   ] gerador: limite de 12 carros atingido; aguardando vaga
+[2026-11-29 15:00:19.141] [CARRO  ] carro #26 chegou a via 1 (normal)
+[2026-11-29 15:00:19.312] [CARRO  ] carro #20 saiu da via 0
+[2026-11-29 15:00:19.312] [CARRO  ] carro #11 atravessando via 0
+[2026-11-29 15:00:19.312] [CARRO  ] carro #29 criado (via 1, normal)
+[2026-11-29 15:00:19.481] [CARRO  ] carro #27 chegou a via 1 (normal)
+[2026-11-29 15:00:19.725] [CARRO  ] carro #10 saiu da via 0
+[2026-11-29 15:00:19.726] [CARRO  ] carro #16 atravessando via 0
+[2026-11-29 15:00:19.850] [CARRO  ] carro #30 criado (via 1, normal)
+[2026-11-29 15:00:20.128] [CARRO  ] carro #17 atravessando via 0
+[2026-11-29 15:00:20.128] [CARRO  ] carro #11 saiu da via 0
+[2026-11-29 15:00:20.529] [CARRO  ] carro #18 atravessando via 0
+[2026-11-29 15:00:20.529] [CARRO  ] carro #16 saiu da via 0
+[2026-11-29 15:00:20.530] [CARRO  ] carro #31 criado (via 1, normal)
+[2026-11-29 15:00:20.686] [CARRO  ] carro #28 chegou a via 1 (normal)
+[2026-11-29 15:00:20.934] [CARRO  ] carro #23 atravessando via 0
+[2026-11-29 15:00:20.934] [CARRO  ] carro #17 saiu da via 0
+[2026-11-29 15:00:21.242] [CARRO  ] carro #32 criado (via 0, normal)
+[2026-11-29 15:00:21.350] [CARRO  ] carro #24 atravessando via 0
+[2026-11-29 15:00:21.350] [CARRO  ] carro #18 saiu da via 0
+[2026-11-29 15:00:21.458] [CARRO  ] carro #29 chegou a via 1 (normal)
+[2026-11-29 15:00:21.504] [SINAL  ] via 0: AMARELO
+[2026-11-29 15:00:21.627] [CARRO  ] carro #30 chegou a via 1 (normal)
+[2026-11-29 15:00:21.750] [CARRO  ] carro #23 saiu da via 0
+[2026-11-29 15:00:21.935] [CARRO  ] carro #33 criado (via 0, normal)
+[2026-11-29 15:00:22.138] [INFO   ] intervalo do gerador alterado para 1186 ms
+[2026-11-29 15:00:22.152] [CARRO  ] carro #24 saiu da via 0
+[2026-11-29 15:00:22.493] [CARRO  ] carro #31 chegou a via 1 (normal)
+[2026-11-29 15:00:22.508] [SINAL  ] via 0: VERMELHO
+[2026-11-29 15:00:22.633] [CARRO  ] carro #34 criado (via 1, normal)
+[2026-11-29 15:00:22.901] [COMANDO] falha 1
+[2026-11-29 15:00:22.901] [SENSOR ] falha INJETADA no sensor da via 1
+[2026-11-29 15:00:22.901] [COMANDO] ler
+[2026-11-29 15:00:22.901] [WARN   ] controlador: via 1 sem sensor, usando tempo fixo
+[2026-11-29 15:00:22.901] [SENSOR ] leitura FORCADA das filas
+[2026-11-29 15:00:22.901] [COMANDO] esperar 5000
+[2026-11-29 15:00:23.010] [SINAL  ] pedestre: SIGA
+[2026-11-29 15:00:23.299] [CARRO  ] carro #32 chegou a via 0 (normal)
+[2026-11-29 15:00:23.822] [CARRO  ] carro #35 criado (via 1, normal)
+[2026-11-29 15:00:24.100] [CARRO  ] carro #33 chegou a via 0 (normal)
+[2026-11-29 15:00:24.254] [CARRO  ] carro #34 chegou a via 1 (normal)
+[2026-11-29 15:00:24.254] [SENSOR ] FALHA na deteccao do carro #34 (via 1)
+[2026-11-29 15:00:25.023] [CARRO  ] carro #36 criado (via 0, normal)
+[2026-11-29 15:00:25.517] [CARRO  ] carro #35 chegou a via 1 (normal)
+[2026-11-29 15:00:25.517] [SENSOR ] FALHA na deteccao do carro #35 (via 1)
+[2026-11-29 15:00:26.026] [SINAL  ] pedestre: PARE
+[2026-11-29 15:00:26.195] [WARN   ] gerador: limite de 12 carros atingido; aguardando vaga
+[2026-11-29 15:00:26.532] [SINAL  ] via 1: VERDE
+[2026-11-29 15:00:26.532] [CARRO  ] carro #25 atravessando via 1
+[2026-11-29 15:00:26.794] [CARRO  ] carro #36 chegou a via 0 (normal)
+[2026-11-29 15:00:26.933] [CARRO  ] carro #26 atravessando via 1
+[2026-11-29 15:00:27.347] [CARRO  ] carro #27 atravessando via 1
+[2026-11-29 15:00:27.347] [CARRO  ] carro #25 saiu da via 1
+[2026-11-29 15:00:27.348] [CARRO  ] carro #37 criado (via 0, normal)
+[2026-11-29 15:00:27.378] [WARN   ] gerador: limite de 12 carros atingido; aguardando vaga
+[2026-11-29 15:00:27.746] [CARRO  ] carro #26 saiu da via 1
+[2026-11-29 15:00:27.746] [CARRO  ] carro #38 criado (via 1, normal)
+[2026-11-29 15:00:27.760] [CARRO  ] carro #28 atravessando via 1
+[2026-11-29 15:00:27.915] [COMANDO] restaura 1
+[2026-11-29 15:00:27.915] [SENSOR ] sensor da via 1 RESTAURADO
+[2026-11-29 15:00:27.915] [COMANDO] rajada 0 50
+[2026-11-29 15:00:27.915] [INFO   ] controlador: via 1 com sensor novamente
+[2026-11-29 15:00:27.915] [COMANDO] carro 9
+[2026-11-29 15:00:27.915] [WARN   ] cli: comando 'carro' rejeitado: via invalida
+[2026-11-29 15:00:27.915] [COMANDO] voar
+[2026-11-29 15:00:27.915] [WARN   ] cli: comando 'voar' rejeitado: comando desconhecido (digite ajuda)
+[2026-11-29 15:00:27.915] [COMANDO] cenario ../segredo
+[2026-11-29 15:00:27.915] [WARN   ] cli: caminho de cenario recusado: ../segredo
+[2026-11-29 15:00:27.915] [COMANDO] intervalo 5
+[2026-11-29 15:00:27.915] [WARN   ] cli: comando 'intervalo' rejeitado: intervalo invalido (50..60000 ms)
+[2026-11-29 15:00:27.915] [COMANDO] esperar 6000
+[2026-11-29 15:00:28.163] [CARRO  ] carro #27 saiu da via 1
+[2026-11-29 15:00:28.163] [CARRO  ] carro #29 atravessando via 1
+[2026-11-29 15:00:28.562] [CARRO  ] carro #28 saiu da via 1
+[2026-11-29 15:00:28.562] [CARRO  ] carro #39 criado (via 1, normal)
+[2026-11-29 15:00:28.577] [CARRO  ] carro #30 atravessando via 1
+[2026-11-29 15:00:28.961] [CARRO  ] carro #37 chegou a via 0 (normal)
+[2026-11-29 15:00:28.976] [CARRO  ] carro #29 saiu da via 1
+[2026-11-29 15:00:28.992] [CARRO  ] carro #31 atravessando via 1
+[2026-11-29 15:00:29.391] [CARRO  ] carro #30 saiu da via 1
+[2026-11-29 15:00:29.407] [CARRO  ] carro #34 atravessando via 1
+[2026-11-29 15:00:29.575] [CARRO  ] carro #38 chegou a via 1 (normal)
+[2026-11-29 15:00:29.745] [CARRO  ] carro #40 criado (via 1, ambulancia)
+[2026-11-29 15:00:29.746] [SENSOR ] SIRENE: ambulancia se aproximando (carro #40, via 1)
+[2026-11-29 15:00:29.746] [INFO   ] controlador: EMERGENCIA (ambulancia) na via 1
+[2026-11-29 15:00:29.806] [CARRO  ] carro #31 saiu da via 1
+[2026-11-29 15:00:29.822] [CARRO  ] carro #35 atravessando via 1
+[2026-11-29 15:00:30.225] [CARRO  ] carro #34 saiu da via 1
+[2026-11-29 15:00:30.225] [CARRO  ] carro #38 atravessando via 1
+[2026-11-29 15:00:30.255] [CARRO  ] carro #39 chegou a via 1 (normal)
+[2026-11-29 15:00:30.625] [CARRO  ] carro #35 saiu da via 1
+[2026-11-29 15:00:30.626] [CARRO  ] carro #39 atravessando via 1
+[2026-11-29 15:00:30.938] [CARRO  ] carro #41 criado (via 0, normal)
+[2026-11-29 15:00:31.032] [CARRO  ] carro #38 saiu da via 1
+[2026-11-29 15:00:31.433] [CARRO  ] carro #39 saiu da via 1
+[2026-11-29 15:00:31.510] [CARRO  ] carro #40 chegou a via 1 (ambulancia)
+[2026-11-29 15:00:31.510] [SENSOR ] EMERGENCIA detectada: ambulancia (carro #40, via 1)
+[2026-11-29 15:00:31.510] [CARRO  ] carro #40 atravessando via 1
+[2026-11-29 15:00:32.127] [CARRO  ] carro #42 criado (via 1, normal)
+[2026-11-29 15:00:32.327] [CARRO  ] carro #40 saiu da via 1
+[2026-11-29 15:00:32.572] [SENSOR ] falha INJETADA no sensor da via 0
+[2026-11-29 15:00:32.572] [WARN   ] controlador: via 0 sem sensor, usando tempo fixo
+[2026-11-29 15:00:32.771] [SINAL  ] via 1: AMARELO
+[2026-11-29 15:00:32.802] [CARRO  ] carro #41 chegou a via 0 (normal)
+[2026-11-29 15:00:32.802] [SENSOR ] FALHA na deteccao do carro #41 (via 0)
+[2026-11-29 15:00:32.880] [ALEAT  ] pedestre apertou o botao
+[2026-11-29 15:00:32.880] [INFO   ] controlador: pedido de pedestre registrado
+[2026-11-29 15:00:33.312] [CARRO  ] carro #43 criado (via 0, normal)
+[2026-11-29 15:00:33.787] [SINAL  ] via 1: VERMELHO
+[2026-11-29 15:00:33.927] [COMANDO] status
+[2026-11-29 15:00:33.927] [COMANDO] sair
+[2026-11-29 15:00:33.927] [INFO   ] gerador encerrado (35 carros gerados)
+[2026-11-29 15:00:33.927] [INFO   ] sensor encerrado
+[2026-11-29 15:00:33.927] [SINAL  ] cruzamento em vermelho total
+[2026-11-29 15:00:33.927] [INFO   ] controlador encerrado
+[2026-11-29 15:00:33.927] [INFO   ] resumo: criados=43 finalizados=36 abortados=7 negados=50 ativos=0
+[2026-11-29 15:00:33.927] [INFO   ] === encerrado ===

@@ -19,7 +19,22 @@
 #define MAX_VIAS        4     /* número máximo de vias do cruzamento */
 #define MAX_CARROS_LIM  400   /* teto máximo de carros que podem ser gerados */
 
-typedef enum { CARRO_NORMAL = 0, CARRO_EMERGENCIA = 1 } TipoCarro;
+/* qualquer valor diferente de CARRO_NORMAL é veículo de emergência */
+typedef enum {
+    CARRO_NORMAL = 0, CARRO_AMBULANCIA, CARRO_POLICIA, CARRO_BOMBEIRO
+} TipoCarro;
+
+/* prioridade entre emergências: bombeiro (3) > ambulância (2) > polícia (1) */
+static inline int carro_urgencia(TipoCarro t)
+{
+    return t == CARRO_BOMBEIRO ? 3 : t == CARRO_AMBULANCIA ? 2 : t == CARRO_POLICIA ? 1 : 0;
+}
+
+static inline const char *carro_tipo_str(TipoCarro t)
+{
+    return t == CARRO_BOMBEIRO ? "bombeiro" : t == CARRO_AMBULANCIA ? "ambulancia"
+         : t == CARRO_POLICIA  ? "policia"  : "normal";
+}
 
 typedef enum {
     CARRO_APROXIMANDO, CARRO_AGUARDANDO, CARRO_ATRAVESSANDO,
@@ -38,6 +53,18 @@ typedef struct {
 typedef struct {
     int criados, finalizados, abortados, negados_limite, ativos;
 } CarrosStats;
+
+/* Foto de um carro ativo (usada pela janela grafica) */
+typedef struct {
+    int         id, via;
+    TipoCarro   tipo;
+    EstadoCarro estado;
+    int         senha;     /* ordem de chegada na fila da via        */
+    float       progresso; /* 0..1 da viagem enquanto APROXIMANDO    */
+} CarroInfo;
+
+/* Copia ate 'max' carros ativos; devolve quantos copiou (thread-safe) */
+int carros_listar(CarroInfo *out, int max);
 
 /* Retornos de carro_criar() (valores negativos = erro) */
 #define CARRO_ERR_PARAM   (-1)

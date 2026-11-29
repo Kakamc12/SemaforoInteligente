@@ -1,35 +1,30 @@
-# Makefile - Semaforo Inteligente
-# Alvos de teste do modulo de simulacao (carro, gerador_carros, sensor, cenario).
-# Uso (na raiz do projeto):  make teste   |   make teste-tsan   |   make teste-asan
-CC      ?= gcc
-CFLAGS  ?= -std=c11 -Wall -Wextra -Wpedantic -g -O1 -Iinclude -Itests
-SRC      = src/carro.c src/sensor.c src/gerador_carros.c src/cenario.c
-TESTSRC  = tests/teste_simulacao.c tests/stubs_Felipe.c
+# Makefile - Semaforo Inteligente (versao de terminal)
+#   make          compila ./semaforo
+#   make run      compila e executa
+# A janela grafica (Windows) e compilada pelo CMake: alvo semaforo_grafico.
+# make ja define CC=cc, entao "CC ?= gcc" nao teria efeito
+ifeq ($(origin CC),default)
+CC       = gcc
+endif
+CFLAGS  ?= -std=c11 -Wall -Wextra -Wpedantic -g -O1 -Iinclude
+FONTES   = src/main.c src/aleatorio.c src/atuador.c src/carro.c src/cenario.c src/cli.c \
+           src/config.c src/controlador.c src/display.c src/estado.c src/fila_eventos.c \
+           src/gerador_carros.c src/logger.c src/seguranca.c src/sensor.c
 
-.DEFAULT_GOAL := teste
+# funcoes POSIX que faltam no MinGW (rand_r), como no CMakeLists.txt
+ifeq ($(OS),Windows_NT)
+override CFLAGS += -include compat/win32_compat.h
+endif
 
-bin/teste_simulacao: $(SRC) $(TESTSRC) | bin
+.DEFAULT_GOAL := semaforo
+
+semaforo: $(FONTES)
 	$(CC) $(CFLAGS) -pthread $^ -o $@
 
-bin/teste_simulacao_tsan: $(SRC) $(TESTSRC) | bin
-	$(CC) $(CFLAGS) -fsanitize=thread -pthread $^ -o $@
-
-bin/teste_simulacao_asan: $(SRC) $(TESTSRC) | bin
-	$(CC) $(CFLAGS) -fsanitize=address,undefined -pthread $^ -o $@
-
-bin:
-	mkdir -p bin logs
-
-teste: bin/teste_simulacao
-	mkdir -p logs && ./bin/teste_simulacao logs/teste_simulacao.log tests/cenario_teste.txt
-
-teste-tsan: bin/teste_simulacao_tsan
-	mkdir -p logs && ./bin/teste_simulacao_tsan logs/teste_tsan.log tests/cenario_teste.txt
-
-teste-asan: bin/teste_simulacao_asan
-	mkdir -p logs && ./bin/teste_simulacao_asan logs/teste_asan.log tests/cenario_teste.txt
+run: semaforo
+	mkdir -p logs && ./semaforo
 
 clean:
-	rm -rf bin
+	rm -f semaforo semaforo.exe
 
-.PHONY: teste teste-tsan teste-asan clean
+.PHONY: run clean

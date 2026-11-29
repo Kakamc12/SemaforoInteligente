@@ -78,8 +78,9 @@ static void *gerador_thread(void *arg)
 
         int nv = carros_num_vias();
         int via = (int)(rand_r(&seed) % (unsigned)nv);
-        TipoCarro tipo = ((int)(rand_r(&seed) % 100) < g_cfg.prob_emergencia_pct)
-                             ? CARRO_EMERGENCIA : CARRO_NORMAL;
+        TipoCarro tipo = CARRO_NORMAL;
+        if ((int)(rand_r(&seed) % 100) < g_cfg.prob_emergencia_pct)
+            tipo = (TipoCarro)(CARRO_AMBULANCIA + rand_r(&seed) % 3);
         int id = carro_criar(via, tipo);
 
         pthread_mutex_lock(&g_gmu);

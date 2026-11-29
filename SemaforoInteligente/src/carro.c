@@ -18,7 +18,17 @@
 #include "sensor.h"
 #include "contrato_sim.h"
 
-typedef struct { int id; int via; TipoCarro tipo; } DadosCarro;
+typedef struct { int id; int via; TipoCarro tipo; int vaga; } DadosCarro;
+
+/* registro dos carros ativos (protegido por g_mu) */
+typedef struct {
+    int             ativo;
+    CarroInfo       info;
+    struct timespec partida;
+    int             viagem_ms;
+} Registro;
+static Registro g_reg[MAX_CARROS_LIM];
+static int      g_senha[MAX_VIAS];    /* próxima senha a distribuir */
 
 static pthread_mutex_t g_mu = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t  g_cv;
@@ -66,7 +76,9 @@ int carros_init(const CarrosCfg *cfg)
     struct timespec agora; sim_agora(&agora);
     for (int v = 0; v < MAX_VIAS; v++) {
         g_verde[v] = 0; g_aguardando[v] = 0; g_prox_livre[v] = agora;
+        g_senha[v] = 0;
     }
+    memset(g_reg, 0, sizeof g_reg);
     pthread_mutex_unlock(&g_mu);
     return 0;
 }
@@ -90,6 +102,21 @@ static int esperar_ate_locked(const struct timespec *dl)
     return 1;
 }
 
+/* Ordem de entrada na via (com g_mu travado): emergência passa à frente,
+ * a mais urgente primeiro; no mesmo nível, ordem de chegada. */
+static int minha_vez_locked(int vaga)
+{
+    const CarroInfo *eu = &g_reg[vaga].info;
+    for (int i = 0; i < MAX_CARROS_LIM; i++) {
+        const CarroInfo *o = &g_reg[i].info;
+        if (i == vaga || !g_reg[i].ativo || o->via != eu->via || o->estado != CARRO_AGUARDANDO)
+            continue;
+        int du = carro_urgencia(o->tipo) - carro_urgencia(eu->tipo);
+        if (du > 0 || (du == 0 && o->senha < eu->senha)) return 0;
+    }
+    return 1;
+}
+
 /* ------------------------------------------------------------------ */
 /* Thread do carro: ciclo de vida completo                             */
 /* ------------------------------------------------------------------ */
@@ -104,30 +131,45 @@ static void *carro_thread(void *arg)
     int base = g_cfg.tempo_aproximacao_ms;
     int viagem = base + (base > 1 ? (int)(rand_r(&s) % (unsigned)(base / 2 + 1)) : 0);
 
+    /* a sirene é ouvida de longe: o controlador se prepara antes da chegada */
+    if (d.tipo != CARRO_NORMAL) sensor_anunciar_emergencia(d.via, d.id, d.tipo);
+
     /* 1) APROXIMANDO: espera bloqueante pelo tempo de viagem */
     struct timespec dl; sim_agora(&dl); dl = sim_somar_ms(dl, viagem);
     pthread_mutex_lock(&g_mu);
+    sim_agora(&g_reg[d.vaga].partida);
+    g_reg[d.vaga].viagem_ms = viagem;
     if (esperar_ate_locked(&dl)) { abortado = 1; goto fim; }
     g_aguardando[d.via]++;                       /* entra na fila da via */
+    int senha = g_senha[d.via]++;                /* fila indiana         */
+    g_reg[d.vaga].info.senha = senha;
+    g_reg[d.vaga].info.estado = CARRO_AGUARDANDO;
     pthread_mutex_unlock(&g_mu);
 
     /* 2) AGUARDANDO: o sensor detecta (fora do lock: publica na fila) */
-    logger_registrar("CARRO", "carro #%d chegou a via %d%s", d.id, d.via,
-                     d.tipo == CARRO_EMERGENCIA ? " [EMERGENCIA]" : "");
+    logger_registrar("CARRO", "carro #%d chegou a via %d (%s)", d.id, d.via,
+                     carro_tipo_str(d.tipo));
     sensor_detectar(d.via, d.id, d.tipo);        /* falha => segue esperando */
 
+    /* 3) só entra no cruzamento com o sinal verde NO MOMENTO da entrada e
+     *    respeitando o intervalo (headway) desde o carro anterior da via */
+    struct timespec ini;
     pthread_mutex_lock(&g_mu);
-    while (!g_verde[d.via] && !g_parando)
-        pthread_cond_wait(&g_cv, &g_mu);         /* bloqueia até o verde */
+    while (!g_parando) {
+        if (!g_verde[d.via] || !minha_vez_locked(d.vaga)) {
+            pthread_cond_wait(&g_cv, &g_mu);     /* verde e minha vez */
+            continue;
+        }
+        sim_agora(&ini);
+        if (sim_cmp(ini, g_prox_livre[d.via]) >= 0) break;
+        struct timespec livre = g_prox_livre[d.via];
+        pthread_cond_timedwait(&g_cv, &g_mu, &livre);
+    }
     g_aguardando[d.via]--;
     if (g_parando) { abortado = 1; goto fim; }
-
-    /* 3) ATRAVESSANDO: reserva a próxima "janela" da via (headway) */
-    struct timespec agora; sim_agora(&agora);
-    struct timespec ini = sim_cmp(g_prox_livre[d.via], agora) > 0
-                              ? g_prox_livre[d.via] : agora;
     g_prox_livre[d.via] = sim_somar_ms(ini, g_cfg.headway_ms);
-    if (esperar_ate_locked(&ini)) { abortado = 1; goto fim; }
+    g_reg[d.vaga].info.estado = CARRO_ATRAVESSANDO;
+    pthread_cond_broadcast(&g_cv);               /* chama o próximo */
     pthread_mutex_unlock(&g_mu);
     logger_registrar("CARRO", "carro #%d atravessando via %d", d.id, d.via);
 
@@ -143,6 +185,7 @@ static void *carro_thread(void *arg)
     pthread_mutex_lock(&g_mu);
 
 fim:  /* entra com g_mu travado */
+    g_reg[d.vaga].ativo = 0;
     g_ativos--;
     if (abortado) g_abortados++; else g_finalizados++;
     pthread_cond_broadcast(&g_cv);
@@ -152,7 +195,7 @@ fim:  /* entra com g_mu travado */
 
 int carro_criar(int via, TipoCarro tipo)
 {
-    if (tipo != CARRO_NORMAL && tipo != CARRO_EMERGENCIA) return CARRO_ERR_PARAM;
+    if ((int)tipo < CARRO_NORMAL || (int)tipo > CARRO_BOMBEIRO) return CARRO_ERR_PARAM;
 
     pthread_mutex_lock(&g_mu);
     if (via < 0 || via >= g_cfg.num_vias) {
@@ -166,6 +209,12 @@ int carro_criar(int via, TipoCarro tipo)
     }
     g_ativos++; g_criados++;
     int id = g_prox_id++;
+    int vaga = 0;                       /* há vaga: ativos <= MAX_CARROS_LIM */
+    while (g_reg[vaga].ativo) vaga++;
+    g_reg[vaga] = (Registro){.ativo = 1,
+                             .info = {.id = id, .via = via, .tipo = tipo,
+                                      .estado = CARRO_APROXIMANDO}};
+    sim_agora(&g_reg[vaga].partida);
     pthread_mutex_unlock(&g_mu);
 
     DadosCarro *d = malloc(sizeof *d);
@@ -173,7 +222,7 @@ int carro_criar(int via, TipoCarro tipo)
     pthread_t tid;
     int erro = (d == NULL);
     if (!erro) {
-        d->id = id; d->via = via; d->tipo = tipo;
+        d->id = id; d->via = via; d->tipo = tipo; d->vaga = vaga;
         pthread_attr_init(&at);
         pthread_attr_setdetachstate(&at, PTHREAD_CREATE_DETACHED);
         erro = pthread_create(&tid, &at, carro_thread, d) != 0;
@@ -183,13 +232,13 @@ int carro_criar(int via, TipoCarro tipo)
     if (erro) {                                   /* desfaz a reserva */
         pthread_mutex_lock(&g_mu);
         g_ativos--; g_criados--;
+        g_reg[vaga].ativo = 0;
         pthread_cond_broadcast(&g_cv);
         pthread_mutex_unlock(&g_mu);
         logger_registrar("ERRO", "falha ao criar thread do carro #%d", id);
         return CARRO_ERR_THREAD;
     }
-    logger_registrar("CARRO", "carro #%d criado (via %d, %s)", id, via,
-                     tipo == CARRO_EMERGENCIA ? "EMERGENCIA" : "normal");
+    logger_registrar("CARRO", "carro #%d criado (via %d, %s)", id, via, carro_tipo_str(tipo));
     return id;
 }
 
@@ -221,6 +270,25 @@ int carros_aguardando(int via)
 {
     if (via < 0 || via >= MAX_VIAS) return 0;
     pthread_mutex_lock(&g_mu); int n = g_aguardando[via]; pthread_mutex_unlock(&g_mu);
+    return n;
+}
+
+int carros_listar(CarroInfo *out, int max)
+{
+    int n = 0;
+    struct timespec agora;
+    sim_agora(&agora);
+    pthread_mutex_lock(&g_mu);
+    for (int i = 0; i < MAX_CARROS_LIM && n < max; i++) {
+        if (!g_reg[i].ativo) continue;
+        out[n] = g_reg[i].info;
+        double ms = (double)(agora.tv_sec - g_reg[i].partida.tv_sec) * 1000.0 +
+                    (double)(agora.tv_nsec - g_reg[i].partida.tv_nsec) / 1e6;
+        double p = g_reg[i].viagem_ms > 0 ? ms / g_reg[i].viagem_ms : 0.0;
+        out[n].progresso = p < 0 ? 0.0f : p > 1 ? 1.0f : (float)p;
+        n++;
+    }
+    pthread_mutex_unlock(&g_mu);
     return n;
 }
 

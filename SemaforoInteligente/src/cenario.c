@@ -77,13 +77,16 @@ static int parse_linha(char *linha, int nlin, Passo *p, const char **err)
     char *a3 = strtok_r(NULL, " \t\r\n", &sp);
     int nv = carros_num_vias();
 
-    if (!strcmp(cmd, "CARRO") || !strcmp(cmd, "EMERGENCIA")) {
+    if (!strcmp(cmd, "CARRO") || !strcmp(cmd, "EMERGENCIA") || !strcmp(cmd, "POLICIA") ||
+        !strcmp(cmd, "BOMBEIRO")) {
         p->cmd = !strcmp(cmd, "CARRO") ? CMD_CARRO : CMD_EMERGENCIA;
-        p->tipo = (p->cmd == CMD_EMERGENCIA) ? CARRO_EMERGENCIA : CARRO_NORMAL;
+        p->tipo = !strcmp(cmd, "EMERGENCIA") ? CARRO_AMBULANCIA
+                : !strcmp(cmd, "POLICIA")    ? CARRO_POLICIA
+                : !strcmp(cmd, "BOMBEIRO")   ? CARRO_BOMBEIRO : CARRO_NORMAL;
         if (num(a1, 0, nv - 1, &v)) { *err = "via invalida"; return -1; }
         p->via = (int)v;
         if (a2) {
-            if (p->cmd == CMD_CARRO && !strcmp(a2, "EMERG")) p->tipo = CARRO_EMERGENCIA;
+            if (p->cmd == CMD_CARRO && !strcmp(a2, "EMERG")) p->tipo = CARRO_AMBULANCIA;
             else { *err = "argumento extra desconhecido"; return -1; }
         }
         if (a3) { *err = "argumentos demais"; return -1; }
