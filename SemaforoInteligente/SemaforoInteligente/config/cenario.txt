@@ -1,0 +1,32 @@
+# ---------------------------------------------------------------------
+# cenario.txt - script de cenario do Semaforo Inteligente (Membro 2)
+# Formato: <t_ms> <COMANDO> [args]      ('#' inicia comentario)
+#
+#   CARRO <via> [EMERG]      cria 1 carro (opcionalmente de emergencia)
+#   RAJADA <via> <n>         cria n carros de uma vez (1..50)
+#   EMERGENCIA <via>         cria veiculo de emergencia
+#   FALHA_SENSOR <via>       injeta falha no sensor da via
+#   RESTAURA_SENSOR <via>    restaura o sensor da via
+#   PAUSAR_GERADOR           pausa a geracao periodica de carros
+#   RETOMAR_GERADOR          retoma a geracao periodica
+#   FIM                      encerra o script
+#
+# Vias validas: 0..(num_vias-1). Linhas invalidas sao rejeitadas e logadas.
+# ---------------------------------------------------------------------
+
+1000  CARRO 0
+2000  RAJADA 1 4                 # fila crescendo na via 1
+3500  EMERGENCIA 0               # prioridade alta: controlador deve dar verde
+5000  FALHA_SENSOR 1             # situacao excepcional: sensor da via 1 cai
+6000  CARRO 1
+7000  CARRO 1
+9000  RESTAURA_SENSOR 1
+10000 PAUSAR_GERADOR
+10500 RAJADA 0 30                # estoura max_carros: carros negados (excecao)
+12000 RETOMAR_GERADOR
+15000 CARRO 0 EMERG
+18000 FIM
+
+# Para demonstrar validacao de entrada, descomente UMA linha abaixo:
+# 4000 VOAR 9                    # comando desconhecido
+# 4500 CARRO 7                   # via fora da faixa

@@ -1,0 +1,21 @@
+# Chaves de configuracao usadas pelo modulo de simulacao (Membro 2).
+# Copiar para o config.txt do projeto (formato chave=valor, ver config.c).
+# Valores fora da faixa sao rejeitados com WARN no log e o padrao e usado.
+
+# gerador_carros
+intervalo_gerador_ms=700        # 50..60000   periodo de geracao de carros
+prob_emergencia_pct=5           # 0..100      chance de veiculo de emergencia
+
+# sensor
+intervalo_sensor_ms=500         # 20..60000   periodo da leitura das filas
+falha_sensor_pct=0              # 0..100      chance de falha por deteccao
+
+# carro / populacao
+max_carros=12                   # 1..500      carros simultaneos (carros_ativos)
+num_vias=2                      # 1..4
+tempo_aproximacao_ms=1500       # 0..60000
+tempo_travessia_ms=800          # 0..60000
+headway_ms=400                  # 0..10000    intervalo minimo entre carros/via
+
+# geral
+semente=42                      # 0..1000000  semente pseudo-aleatoria

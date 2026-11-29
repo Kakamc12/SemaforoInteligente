@@ -1,0 +1,13 @@
+# Cenario curto para o teste automatizado (inclui linhas INVALIDAS de proposito)
+300   CARRO 0
+500   RAJADA 1 4
+800   EMERGENCIA 0
+1000  FALHA_SENSOR 1
+1100  VOAR 9                  # invalida: comando desconhecido
+1200  CARRO 7                 # invalida: via fora da faixa
+abc   CARRO 0                 # invalida: tempo nao numerico
+1300  RAJADA 0 50             # estoura max_carros (limite)
+1600  RESTAURA_SENSOR 1
+1700  PAUSAR_GERADOR
+2200  RETOMAR_GERADOR
+2600  FIM
