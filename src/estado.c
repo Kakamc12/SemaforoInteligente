@@ -58,6 +58,7 @@ int estado_definir_pedestre(int verde)
     return r;
 }
 
+
 void estado_tudo_vermelho(void)
 {
     pthread_mutex_lock(&g_mu);

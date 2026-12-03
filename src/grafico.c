@@ -1,14 +1,24 @@
 /* grafico.c - cena do cruzamento e painel de estatisticas (sem controles) */
+#ifdef _WIN32
 #define COBJMACROS
 #include <windows.h>
 
 #include <d3d11.h>
 #include <d3dcompiler.h>
+#else
+#define _POSIX_C_SOURCE 200809L
+#include <time.h>
+#endif
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 
 #include "grafico.h"
+#ifndef _WIN32
+#include "cli.h"
+#include "janela_x11.h"
+#include "logger.h"
+#endif
 
 #include "carro.h"
 #include "contrato_sim.h"
@@ -32,6 +42,19 @@
 #define FOLGA      10.0f  /* distancia entre um carro parado e o seguinte  */
 #define VELOC      340.0f /* pixels por segundo ao atravessar              */
 #define PI         3.14159265f
+
+#ifndef _WIN32
+/* nomes do Windows usados pela cena */
+typedef unsigned           UINT;
+typedef unsigned long long ULONGLONG;
+
+static ULONGLONG GetTickCount64(void)
+{
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (ULONGLONG)t.tv_sec * 1000u + (ULONGLONG)t.tv_nsec / 1000000u;
+}
+#endif
 
 typedef struct { float x, y, r, g, b, a; } Vertice;
 typedef struct { float r, g, b, a; } Rgba;
@@ -64,6 +87,7 @@ static int modelo_de(int id, TipoCarro tipo)
     }
 }
 
+#ifdef _WIN32
 static ID3D11Device           *g_dev;
 static ID3D11DeviceContext    *g_ctx;
 static IDXGISwapChain         *g_swap;
@@ -74,16 +98,19 @@ static ID3D11InputLayout      *g_layout;
 static ID3D11Buffer           *g_vb;
 static ID3D11BlendState       *g_mistura;
 static ID3D11RasterizerState  *g_raster;
+#endif
 
 static Vertice g_v[MAX_VERT];
 static UINT    g_nv, g_nfundo; /* o cenario fixo e montado uma unica vez */
 static Visual  g_vis[MAX_VIS];
 
+#ifdef _WIN32
 static const char HLSL[] =
     "struct V { float2 p : POSITION; float4 c : COLOR; };\n"
     "struct P { float4 p : SV_POSITION; float4 c : COLOR; };\n"
     "P vs(V v) { P o; o.p = float4(v.p, 0, 1); o.c = v.c; return o; }\n"
     "float4 ps(P i) : SV_TARGET { return i.c; }\n";
+#endif
 
 /* ------------------------------------------------------------------ */
 /* Primitivas (pixels, origem no canto superior esquerdo)              */
@@ -983,6 +1010,7 @@ static void montar_quadro(ULONGLONG *verde_desde, float dt, int duracao_pedestre
     desenhar_painel(&e, agora); /* por ultimo: fica sobre a borda da cena */
 }
 
+#ifdef _WIN32
 /* ------------------------------------------------------------------ */
 /* Placa de video                                                      */
 /* ------------------------------------------------------------------ */
@@ -1091,18 +1119,47 @@ static int video_iniciar(HWND janela)
     return SUCCEEDED(ID3D11Device_CreateBuffer(g_dev, &bd, NULL, &g_vb)) ? 0 : -1;
 }
 
-static HRESULT apresentar(void)
+/* a janela mudou de tamanho: refaz os buffers com o tamanho novo */
+static void redimensionar(UINT largura, UINT altura)
 {
+    ID3D11DeviceContext_OMSetRenderTargets(g_ctx, 0, NULL, NULL);
+    liberar(g_alvo);
+    g_alvo = NULL;
+    if (FAILED(IDXGISwapChain_ResizeBuffers(g_swap, 0, largura, altura, DXGI_FORMAT_UNKNOWN, 0)))
+        return;
+    ID3D11Texture2D *fundo = NULL;
+    if (FAILED(IDXGISwapChain_GetBuffer(g_swap, 0, &IID_ID3D11Texture2D, (void **)&fundo))) return;
+    ID3D11Device_CreateRenderTargetView(g_dev, (ID3D11Resource *)fundo, NULL, &g_alvo);
+    liberar(fundo);
+}
+
+static HRESULT apresentar(HWND janela)
+{
+    static UINT larg_atual = LARGURA, alt_atual = LADO;
+    RECT        cliente;
+    if (GetClientRect(janela, &cliente) && cliente.right > 0 && cliente.bottom > 0 &&
+        ((UINT)cliente.right != larg_atual || (UINT)cliente.bottom != alt_atual)) {
+        larg_atual = (UINT)cliente.right;
+        alt_atual = (UINT)cliente.bottom;
+        redimensionar(larg_atual, alt_atual);
+    }
+    if (!g_alvo) return E_FAIL;
+
     D3D11_MAPPED_SUBRESOURCE m;
     if (SUCCEEDED(ID3D11DeviceContext_Map(g_ctx, (ID3D11Resource *)g_vb, 0, D3D11_MAP_WRITE_DISCARD,
                                           0, &m))) {
         memcpy(m.pData, g_v, g_nv * sizeof g_v[0]);
         ID3D11DeviceContext_Unmap(g_ctx, (ID3D11Resource *)g_vb, 0);
     }
-    D3D11_VIEWPORT area = {0, 0, LARGURA, LADO, 0, 1};
+    /* maior area com a proporcao da cena, centralizada; a sobra fica preta */
+    float escala = fminf((float)larg_atual / LARGURA, (float)alt_atual / LADO);
+    float w = LARGURA * escala, h = LADO * escala;
+    D3D11_VIEWPORT area = {(larg_atual - w) / 2, (alt_atual - h) / 2, w, h, 0, 1};
+    const float    preto[4] = {0, 0, 0, 1};
     UINT           passo = sizeof(Vertice), desloc = 0;
 
     ID3D11DeviceContext_OMSetRenderTargets(g_ctx, 1, &g_alvo, NULL);
+    ID3D11DeviceContext_ClearRenderTargetView(g_ctx, g_alvo, preto);
     ID3D11DeviceContext_OMSetBlendState(g_ctx, g_mistura, NULL, 0xffffffff);
     ID3D11DeviceContext_RSSetState(g_ctx, g_raster);
     ID3D11DeviceContext_RSSetViewports(g_ctx, 1, &area);
@@ -1138,7 +1195,7 @@ int grafico_executar(void)
     classe.lpszClassName = "SemaforoGrafico";
     RegisterClassA(&classe);
 
-    const DWORD estilo = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+    const DWORD estilo = WS_OVERLAPPEDWINDOW; /* minimizar, maximizar e redimensionar */
     RECT        r = {0, 0, LARGURA, LADO};
     AdjustWindowRect(&r, estilo, FALSE);
     HWND janela = CreateWindowA(classe.lpszClassName, "Semaforo Inteligente", estilo, CW_USEDEFAULT,
@@ -1173,7 +1230,7 @@ int grafico_executar(void)
         anterior = agora;
         montar_quadro(&verde_desde, dt, pedestre_ms);
         /* minimizada ou encoberta, Present volta na hora: evita girar a CPU */
-        if (apresentar() != S_OK || IsIconic(janela)) Sleep(30);
+        if (apresentar(janela) != S_OK || IsIconic(janela)) Sleep(30);
     }
 
     video_encerrar();
@@ -1181,3 +1238,39 @@ int grafico_executar(void)
     logger_registrar("INFO", "janela grafica fechada");
     return 0;
 }
+
+#else /* Linux */
+
+int grafico_executar(void)
+{
+    if (janela_abrir("Semaforo Inteligente", LARGURA, LADO) != 0) {
+        logger_registrar("ERRO", "grafico: nao foi possivel criar a janela OpenGL");
+        fprintf(stderr, "erro: nao foi possivel iniciar a janela grafica (DISPLAY e OpenGL)\n");
+        return -1;
+    }
+    logger_registrar("INFO", "janela grafica aberta");
+
+    montar_fundo();
+    g_inicio = GetTickCount64();
+    int       pedestre_ms = sim_int_cfg("tempo_pedestre_ms", 3000, 100, 60000);
+    ULONGLONG anterior = GetTickCount64(), verde_desde = 0;
+
+    while (janela_aberta() && !cli_interrompido()) {
+        ULONGLONG agora = GetTickCount64();
+        float     dt = fminf((float)(agora - anterior) / 1000.0f, 0.1f);
+        anterior = agora;
+        montar_quadro(&verde_desde, dt, pedestre_ms);
+        janela_desenhar(&g_v[0].x, (int)g_nv);
+        /* cerca de 60 quadros por segundo, mesmo sem vsync */
+        ULONGLONG gasto = GetTickCount64() - agora;
+        if (gasto < 16) {
+            struct timespec pausa = {0, (long)(16 - gasto) * 1000000L};
+            nanosleep(&pausa, NULL);
+        }
+    }
+
+    janela_fechar();
+    logger_registrar("INFO", "janela grafica fechada");
+    return 0;
+}
+#endif

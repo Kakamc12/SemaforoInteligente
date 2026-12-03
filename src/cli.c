@@ -20,6 +20,8 @@ static volatile sig_atomic_t g_interrompido;
 
 void cli_interromper(void) { g_interrompido = 1; }
 
+int cli_interrompido(void) { return g_interrompido != 0; }
+
 void cli_ajuda(void)
 {
     puts("=== Ver o estado ===\n"

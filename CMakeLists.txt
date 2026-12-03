@@ -38,7 +38,7 @@ set(FONTES
     src/sensor.c
 )
 
-# Programa principal no Windows: janela grafica, sem console
+# Programa principal: janela grafica (no Windows, sem console)
 if(WIN32)
     add_executable(semaforo_grafico ${FONTES} src/grafico.c)
     target_include_directories(semaforo_grafico PRIVATE include)
@@ -55,6 +55,19 @@ if(WIN32)
                 VERBATIM)
         endif()
     endif()
+else()
+    # Linux: mesma cena, desenhada com X11 + OpenGL
+    set(OpenGL_GL_PREFERENCE LEGACY)
+    find_package(X11)
+    find_package(OpenGL)
+    if(X11_FOUND AND OPENGL_FOUND)
+        add_executable(semaforo_grafico ${FONTES} src/grafico.c src/janela_x11.c)
+        target_include_directories(semaforo_grafico PRIVATE include ${X11_INCLUDE_DIR} ${OPENGL_INCLUDE_DIR})
+        target_compile_definitions(semaforo_grafico PRIVATE SEMAFORO_GRAFICO)
+        target_link_libraries(semaforo_grafico PRIVATE Threads::Threads ${OPENGL_gl_LIBRARY} ${X11_LIBRARIES} m)
+    else()
+        message(WARNING "X11/OpenGL nao encontrados: semaforo_grafico nao sera criado")
+    endif()
 endif()
 
 # Versao de terminal com menu textual (exigida pelo enunciado; roda no Linux)
@@ -65,7 +78,7 @@ target_link_libraries(semaforo PRIVATE Threads::Threads)
 # Alvos de execucao: rodam na raiz do projeto (onde estao config/ e logs/) em qualquer IDE
 add_custom_target(run_terminal COMMAND semaforo
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" USES_TERMINAL VERBATIM)
-if(WIN32)
+if(TARGET semaforo_grafico)
     add_custom_target(run_grafico COMMAND semaforo_grafico
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" VERBATIM)
 endif()

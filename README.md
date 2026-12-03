@@ -5,7 +5,10 @@ Cada carro e uma thread; sensores, gerador, controlador e logger rodam
 concorrentemente e se comunicam por uma fila de eventos com prioridade
 (bombeiro > ambulancia > policia > pedestre > veiculo).
 
-## Execucao principal: `semaforo_grafico` (janela grafica, Windows)
+## Execucao principal: `semaforo_grafico` (janela grafica, Windows e Linux)
+
+No Windows usa DirectX 11; no Linux, X11 + OpenGL (pacotes `libx11-dev` e
+`libgl-dev`). No Linux: `make run_grafico`.
 
 CLion: recarregar o CMake, escolher o alvo `semaforo_grafico` e executar.
 

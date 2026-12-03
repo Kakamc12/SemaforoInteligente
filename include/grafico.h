@@ -1,5 +1,5 @@
 /*
- * grafico.h - cena grafica do cruzamento (somente Windows)
+ * grafico.h - cena grafica do cruzamento (Direct3D 11 no Windows, OpenGL no Linux)
  *
  * Sem controles: o trafego e aleatorio; a cena e o painel lateral so refletem o
  * estado da simulacao. Pedidos de pedestre, falhas de sensor e variacao do
