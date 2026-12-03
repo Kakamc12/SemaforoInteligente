@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.20)
 project(SemaforoInteligente C)
 
+if(MSVC)
+    message(FATAL_ERROR "MSVC nao e suportado (o projeto usa pthreads). Use MinGW-w64 no Windows.")
+endif()
+
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -57,3 +61,11 @@ endif()
 add_executable(semaforo ${FONTES})
 target_include_directories(semaforo PRIVATE include)
 target_link_libraries(semaforo PRIVATE Threads::Threads)
+
+# Alvos de execucao: rodam na raiz do projeto (onde estao config/ e logs/) em qualquer IDE
+add_custom_target(run_terminal COMMAND semaforo
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" USES_TERMINAL VERBATIM)
+if(WIN32)
+    add_custom_target(run_grafico COMMAND semaforo_grafico
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" VERBATIM)
+endif()

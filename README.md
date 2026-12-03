@@ -85,3 +85,17 @@ grafica e sempre aleatoria.
 - Caracteres de controle sao filtrados antes de ir para o log.
 - O log e aberto com permissao apenas para o dono (0600, sem seguir link
   simbolico). No Windows vale a ACL da pasta.
+
+## Compilar em qualquer IDE (CMake Presets)
+
+Requisitos: CMake 3.21+ e, no Windows, MinGW-w64 (`gcc` e `mingw32-make` no PATH). O MSVC não é suportado.
+
+```
+cmake --preset windows-debug        # no Linux: linux-debug
+cmake --build --preset windows-debug
+cmake --build --preset windows-debug --target run_grafico    # ou run_terminal
+```
+
+- **VS Code:** instale as extensões recomendadas e escolha o preset.
+- **Visual Studio:** "Abrir pasta" e escolha o preset MinGW.
+- **CLion:** habilite o preset em Settings > Build, Execution, Deployment > CMake.

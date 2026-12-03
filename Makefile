@@ -1,30 +1,52 @@
-# Makefile - Semaforo Inteligente (versao de terminal)
-#   make          compila ./semaforo
-#   make run      compila e executa
-# A janela grafica (Windows) e compilada pelo CMake: alvo semaforo_grafico.
+# Makefile - Semaforo Inteligente (mesmos alvos do CMakeLists.txt)
+#   make                    compila ./semaforo e, no Windows, ./semaforo_grafico
+#   make run_terminal       compila e executa a versao de terminal (ou: make run)
+#   make run_grafico        compila e abre a janela DirectX 11 (Windows)
+#   make BUILD=release      sem simbolos de depuracao (rode "make clean" antes de trocar)
+# No Windows use mingw32-make com o MinGW-w64 no PATH.
 # make ja define CC=cc, entao "CC ?= gcc" nao teria efeito
 ifeq ($(origin CC),default)
 CC       = gcc
 endif
-CFLAGS  ?= -std=c11 -Wall -Wextra -Wpedantic -g -O1 -Iinclude
+BUILD   ?= debug
+ifeq ($(BUILD),release)
+OTIMIZA  = -O3 -DNDEBUG
+else
+OTIMIZA  = -g
+endif
+CFLAGS  ?= -std=c11 -Wall -Wextra -Wpedantic $(OTIMIZA) -Iinclude
 FONTES   = src/main.c src/aleatorio.c src/atuador.c src/carro.c src/cenario.c src/cli.c \
            src/config.c src/controlador.c src/display.c src/estado.c src/fila_eventos.c \
            src/gerador_carros.c src/logger.c src/seguranca.c src/sensor.c
+CABECALHOS = $(wildcard include/*.h compat/*.h)
+ALVOS    = semaforo
 
-# funcoes POSIX que faltam no MinGW (rand_r), como no CMakeLists.txt
 ifeq ($(OS),Windows_NT)
+# funcoes POSIX que faltam no MinGW (rand_r), como no CMakeLists.txt
 override CFLAGS += -include compat/win32_compat.h
+ALVOS   += semaforo_grafico
+EXE      = .exe
 endif
 
-.DEFAULT_GOAL := semaforo
+.DEFAULT_GOAL := all
+all: $(ALVOS)
 
-semaforo: $(FONTES)
-	$(CC) $(CFLAGS) -pthread $^ -o $@
+semaforo: $(FONTES) $(CABECALHOS)
+	$(CC) $(CFLAGS) -pthread $(FONTES) -o $@
 
-run: semaforo
-	mkdir -p logs && ./semaforo
+# -static: o .exe nao depende das DLLs do MinGW
+semaforo_grafico: $(FONTES) src/grafico.c $(CABECALHOS)
+	$(CC) $(CFLAGS) -DSEMAFORO_GRAFICO -pthread -static -mwindows $(FONTES) src/grafico.c -o $@ -ld3d11 -ld3dcompiler -ldxguid
+
+run run_terminal: semaforo
+	./semaforo$(EXE)
+
+ifeq ($(OS),Windows_NT)
+run_grafico: semaforo_grafico
+	./semaforo_grafico$(EXE)
+endif
 
 clean:
-	rm -f semaforo semaforo.exe
+	rm -f semaforo semaforo.exe semaforo_grafico semaforo_grafico.exe
 
-.PHONY: run clean
+.PHONY: all run run_terminal run_grafico clean
